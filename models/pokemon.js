@@ -10,9 +10,15 @@ const pokemonSchema = new mongoose.Schema({
     pokedexId:{
         type:Number, required: true, unique: true, min:1
     },
-
+//Stretch goal 4: validation, no pokemons with 0 type allowed.
     types:{
-        type:[String]
+        type:[String],
+        validate:{
+            validator: function(types){
+                return types.length > 0; 
+            },
+            message:"This Pokemon does not have a type please check again"
+        }
     },
 
     height:{
@@ -25,6 +31,11 @@ const pokemonSchema = new mongoose.Schema({
 
     abilities:{
         type:[String]
+    },
+
+    favorite:{
+        type:Boolean,
+        default:false
     }
 
 });
