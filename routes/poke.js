@@ -5,6 +5,10 @@ const router = express.Router();
 const Pokemon = require("../models/pokemon");//..go out of routes to main folder then -> models and find pokemon.js
 
 
+
+
+
+
 //Order is important, moving this up, express checks routes top to bottom
 router.get("/pokemon/all",async(req,res)=>{
     const allPokemon = await Pokemon.find();
@@ -40,7 +44,7 @@ router.get("/pokemon/search",async(req,res)=>{
 });
 
 
-//Stretch #5: option A
+//Stretch #5: favorite toggle
 router.post("/pokemon/favorite/:pokedexId",async(req,res)=>{
     const pokemon = await Pokemon.findOne({pokedexId:Number(req.params.pokedexId)});
     pokemon.favorite = !pokemon.favorite;
@@ -69,7 +73,7 @@ router.post("/pokemon/save/:name",async(req,res)=>{
         abilities:data.abilities.map(t => t.ability.name),  // for abilities
     };
 //const saved = await Pokemon.create(newPokemon); <- old version; does not handle duplicates
-const saved = await Pokemon.findOneAndUpdate({pokedexId:newPokemon.pokedexId},newPokemon,{upsert:true,new:true}); //<- new version erases duplicates, creates new document if does not exist
+const saved = await Pokemon.findOneAndUpdate({pokedexId:newPokemon.pokedexId},newPokemon,{upsert:true,new:true}); //<- new version updates existing doc if found, creates new document if not
 //pokedexId appears first now because MongoDB builds the doc starting from the filter used to find it; field order is cosmetic, doesn't affect functionality, as far as i can tell.
 res.json(saved);
 });

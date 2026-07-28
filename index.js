@@ -3,10 +3,59 @@
 require("dotenv").config();
 const express = require("express"); //calling express.
 const app = express(); //creating the app
+
 const port = 3000; // this is just a #
 const mongoose = require("mongoose");
 const pokeRoutes = require("./routes/poke");
+
+app.use(logger);
 app.use("/",pokeRoutes);
+
+app.use(express.json());//added 28th July - This lets your server read JSON request bodies.
+//Step 2 - Create Logger Middleware:
+function logger(req, res, next) {
+  console.log(req.method, req.url)
+  next()
+};
+
+//Step 3 - Create Auth Middleware: What It Does This blocks users who do not send a token… You can’t send requests without one for now.
+
+
+function auth(req, res, next) {
+
+  if (!req.headers.token) {
+
+    return res.status(401).send("Unauthorized");
+
+  }
+
+  next();
+
+};
+
+app.get("/admin", auth, (req, res) => {
+
+  res.send("Welcome Admin")
+
+});
+
+//Crash route:
+app.get("/crash",(req, res)=>{
+    throw new Error("Something broke");
+});
+
+//adding this from exercise:
+
+app.use((err, req, res, next) => {
+
+  res.status(500).json({
+
+    message: err.message
+
+  })
+
+});
+
 
 
 mongoose.connect(process.env.MONGO_URI)
